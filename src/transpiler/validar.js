@@ -4,31 +4,6 @@ import { analizarCodigo } from './parser';
 // de variables y funciones.
 const patronIdentificador = /^[A-Za-z_$][A-Za-z0-9_$]*$/;
 
-// Verifica que las instrucciones simples terminen con punto y coma.
-// Los encabezados de funciones, bloques, condiciones y ciclos quedan excluidos.
-const revisarPuntoYComa = (codigo) => {
-    const lineas = codigo.split('\n');
-
-    for (const lineaOriginal of lineas) {
-        let linea = lineaOriginal.trim();
-
-        if (!linea || linea.startsWith('//') || linea.startsWith('/*')) continue;
-
-        if (linea.endsWith(';')) continue;
-
-        const declaracion = /^(?:let|const|var)\b/.test(linea);
-        const llamada = /^(?:console\s*\.\s*log|[A-Za-z_$][A-Za-z0-9_$]*(?:\.[A-Za-z_$][A-Za-z0-9_$]*)*)\s*\(/.test(linea);
-        const retorno = /^return\b/.test(linea);
-        const asignacion = /^[A-Za-z_$][A-Za-z0-9_$]*(?:\s*\[[^\]]+\]|\.[A-Za-z_$][A-Za-z0-9_$]*)*\s*(?:=|\+=|-=|\*=|\/=|%=)/.test(linea);
-
-        if (declaracion || llamada || retorno || asignacion) {
-            return 'Falta el punto y coma al final de la instrucción.';
-        }
-    }
-
-    return null;
-};
-
 // Revisión de identificadores dentro del árbol sintáctico.
 const revisarIdentificadores = (nodo) => {
     if (!nodo || typeof nodo !== 'object') return null;
@@ -95,16 +70,6 @@ export const validarCodigo = (codigo) => {
             mensaje: errorIdentificador
         };
     }
-
-        // Validar el punto y coma obligatorio en instrucciones simples.
-        const errorPuntoYComa = revisarPuntoYComa(codigo);
-
-        if (errorPuntoYComa) {
-            return {
-                correcto: false,
-                mensaje: errorPuntoYComa
-            };
-        }
 
     return {
         correcto: true,
